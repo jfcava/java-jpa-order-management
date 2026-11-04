@@ -26,7 +26,7 @@ public class Pedido extends Base implements Calculable {
     @Enumerated(EnumType.STRING)
     private Estado estado = Estado.PENDIENTE;
 
-    private double total;
+    private Double total;
 
     @Enumerated(EnumType.STRING)
     private FormaPago formaPago;
@@ -84,7 +84,7 @@ public class Pedido extends Base implements Calculable {
 
     @Override
     public void calcularTotal() {
-        double suma = 0.0;
+        Double suma = 0.0;
         if(this.detallesPedidos != null){
             for(DetallePedido detalle: detallesPedidos){
                 if(detalle != null){

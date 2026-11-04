@@ -163,7 +163,7 @@ public class Main {
         Long id = (long)leerEntero("Ingrese el ID de la categoría a modificar: ");
         Optional<Categoria> optCategoria = categoriaRepo.buscarPorId(id);
 
-        if(optCategoria.isEmpty() || optCategoria.get().isEliminado()){
+        if(optCategoria.isEmpty() || optCategoria.get().getEliminado()){
             System.out.println("\n  [!] No se encontró una categoría activa con el ID " + id);
             System.out.println("  Presione Enter para continuar...");
             scanner.nextLine();
@@ -203,7 +203,7 @@ public class Main {
 
         Optional<Categoria> optCategoria = categoriaRepo.buscarPorId(id);
 
-        if (optCategoria.isEmpty() || optCategoria.get().isEliminado()) {
+        if (optCategoria.isEmpty() || optCategoria.get().getEliminado()) {
             System.out.println("\n  [!] Error: Categoría no encontrada o ya dada de baja.");
             System.out.println("  Presione Enter para continuar...");
             scanner.nextLine();
@@ -284,7 +284,7 @@ public class Main {
         Long idCategoria = (long)leerEntero("\nID Categoría (Obligatorio):  ");
         Optional<Categoria> optCategoria = categoriaRepo.buscarPorId(idCategoria);
 
-        if(optCategoria.isEmpty() || optCategoria.get().isEliminado()){
+        if(optCategoria.isEmpty() || optCategoria.get().getEliminado()){
             System.out.println("\n  [!] Error: La categoría seleccionada no existe o está dada de baja.");
             System.out.println("  Presione Enter para continuar...");
             scanner.nextLine();
@@ -342,7 +342,7 @@ public class Main {
         Long id = (long)leerEntero("Ingrese el ID del producto a modificar: ");
         Optional<Producto> optProducto = productoRepo.buscarPorId(id);
 
-        if(optProducto.isEmpty() || optProducto.get().isEliminado()){
+        if(optProducto.isEmpty() || optProducto.get().getEliminado()){
             System.out.println("\n  [!] No se encontró un producto activo con el ID " + id);
             System.out.println("  Presione Enter para continuar...");
             scanner.nextLine();
@@ -406,7 +406,7 @@ public class Main {
 
         Optional<Producto> optProducto = productoRepo.buscarPorId(id);
 
-        if (optProducto.isEmpty() || optProducto.get().isEliminado()) {
+        if (optProducto.isEmpty() || optProducto.get().getEliminado()) {
             System.out.println("\n  [!] Error: Producto no encontrado o dado de baja.");
             System.out.println("  Presione Enter para continuar...");
             scanner.nextLine();
@@ -440,26 +440,43 @@ public class Main {
         scanner.nextLine();
     }
 
-    public static boolean listarProductosActivos(){
-        List<Object[]> resultados = productoRepo.listarProductosConCategoriaJPQL();
+    public static boolean listarProductosActivos() {
+        List<Categoria> categoriasActivas = categoriaRepo.listarActivos();
 
-        if(resultados.isEmpty()){
-            System.out.println("  [!] No hay productos activos registrados.");
+        if (categoriasActivas.isEmpty()) {
+            System.out.println("  [!] No hay categorías activas registradas.");
             return false;
         }
+
+        boolean hayProductos = false;
 
         System.out.println("\n>> Listado de Productos Activos");
         System.out.printf("%-5s %-20s %-12s %-8s %-12s %-15s%n", "ID", "Nombre", "Precio", "Stock", "Disponible", "Categoría");
         System.out.println("--------------------------------------------------------------------------------");
 
-        for (Object[] fila : resultados){
-            Producto p = (Producto)fila[0];
-            String nombreCat = (String)fila[1];
+        for (Categoria cat : categoriasActivas) {
+            List<Producto> productos = categoriaRepo.buscarProductosPorCategoria(cat.getId());
 
-            String precioFormateado = String.format("$%.2f", p.getPrecio()).replace('.',',');
+            for (Producto p : productos) {
+                hayProductos = true;
+                String precioFormateado = String.format("$%.2f", p.getPrecio()).replace('.', ',');
 
-            System.out.printf("%-5d %-20s %-12s %-8d %-12s %-15s%n", p.getId(), p.getNombre(), precioFormateado, p.getStock(), p.isDisponible() ? "Si" : "No", nombreCat);
+                System.out.printf("%-5d %-20s %-12s %-8d %-12s %-15s%n",
+                        p.getId(),
+                        p.getNombre(),
+                        precioFormateado,
+                        p.getStock(),
+                        p.getDisponible() ? "Si" : "No",
+                        cat.getNombre());
+            }
         }
+
+        if (!hayProductos) {
+            System.out.println("  [!] No hay productos activos registrados en ninguna categoría.");
+            System.out.println("--------------------------------------------------------------------------------");
+            return false;
+        }
+
         System.out.println("--------------------------------------------------------------------------------");
         return true;
     }
